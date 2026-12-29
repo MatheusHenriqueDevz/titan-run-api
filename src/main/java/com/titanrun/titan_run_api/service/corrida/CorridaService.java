@@ -2,6 +2,7 @@ package com.titanrun.titan_run_api.service.corrida;
 
 import com.titanrun.titan_run_api.dto.corrida.CorridaResponseDTO;
 import com.titanrun.titan_run_api.dto.corrida.CorridaCreateDTO;
+import com.titanrun.titan_run_api.dto.corrida.CorridaUpdateDTO;
 import com.titanrun.titan_run_api.model.corrida.Corrida;
 import com.titanrun.titan_run_api.model.usuario.Usuario;
 import com.titanrun.titan_run_api.repository.corrida.CorridaRepository;
@@ -27,7 +28,7 @@ public class CorridaService {
     }
 
     
-    // CRIAR CORRIDA
+    // SALVA CORRIDA
     public CorridaResponseDTO criarCorrida(CorridaCreateDTO dto) {
         if (dto.distanciaKm() <= 0) {
             throw new IllegalArgumentException("A distância deve ser maior que zero campeão.");
@@ -63,55 +64,44 @@ public class CorridaService {
             .getAuthentication()
             .getPrincipal();
 
-        Corrrida corrida = corridaRepository.findById(corridaId)
+        Corrida corrida = corridaRepository.findById(corridaId)
             .orElseThrow(() -> new IllegalArgumentException("Corrida não encontrada!"));
 
-        if (!corrida.getUsuario().getId().equals(usuario.getId)){
+        if (!corrida.getUsuario().getId().equals(usuario.getId())){
             throw new IllegalArgumentException("Apague somente as suas corridas!");
         }
 
         corridaRepository.delete(corrida);
     }
 
-    //LISTAR TODAS AS CORRIDAS
-    public List<CorridaResponseDTO> listarTodas(){
-        return corridaRepository.findAll()
-                .stream()
-                .map(entity -> new CorridaResponseDTO(entity.getId(),
-                entity.getDistanciaKm(),
-                entity.getDataHoraInicio(),
-                entity.getUsuario().getId(),
-                entity.getUsuario().getNome()
-        )).collect(Collectors.toList());
-    }
-
     // LISTAR MINHAS CORRIDAS
-    public List<CorridaResponseDTO> listarMinhasCorridas(){
+    public List<CorridaResponseDTO> listarMinhasCorridas() {
         Usuario usuario = (Usuario) SecurityContextHolder.getContext()
             .getAuthentication()
             .getPrincipal();
-        
-        return corridaRepository.findByUsuario(usuario)
+
+        return corridaRepository.findByUsuarioId(usuario.getId())
                 .stream()
-                .map(entity -> new CorridaResponseDTO(
-                entity.getId(),
-                entity.getDistanciaKm(),
-                entity.getDataHoraInicio(),
-                entity.getUsuario().getId(),
-                entity.getUsuario().getNome()
-        )).collect(Collectors.toList());
+                .map(corrida -> new CorridaResponseDTO(
+                        corrida.getId(),
+                        corrida.getDistanciaKm(),
+                        corrida.getDataHoraInicio(),
+                        usuario.getId(),
+                        usuario.getNome()
+                ))
+                .collect(Collectors.toList());
     }
 
     // ATUALIZAR CORRIDA
-    public void atualizaCorrida(Long corridaId, CorridaUpdateDTO dto){
+    public CorridaResponseDTO atualizaCorrida(Long corridaId, CorridaUpdateDTO dto){
         Usuario usuario = (Usuario) SecurityContextHolder.getContext()
             .getAuthentication()
             .getPrincipal();
 
-        Corrrida corrida = corridaRepository.findById(corridaId)
+        Corrida corrida = corridaRepository.findById(corridaId)
             .orElseThrow(() -> new IllegalArgumentException("Corrida não encontrada!"));
         
-        if (!corrida.getUsuario().getId().equals(usuario.getId)){
+        if (!corrida.getUsuario().getId().equals(usuario.getId())){
             throw new IllegalArgumentException("Atualize somente as suas corridas!");
         }
         
@@ -124,7 +114,7 @@ public class CorridaService {
         }
 
         if(dto.dataHora() != null){
-            corrida.setDataHora(dto.dataHora());
+            corrida.setDataHoraInicio(dto.dataHora());
         }
 
         Corrida corridaAtualizada = corridaRepository.save(corrida);

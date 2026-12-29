@@ -2,6 +2,7 @@ package com.titanrun.titan_run_api.controller.corrida;
 
 import com.titanrun.titan_run_api.dto.corrida.CorridaResponseDTO;
 import com.titanrun.titan_run_api.dto.corrida.CorridaCreateDTO;
+import com.titanrun.titan_run_api.dto.corrida.CorridaUpdateDTO;
 import com.titanrun.titan_run_api.service.corrida.CorridaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,10 +27,10 @@ public class CorridaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(corridaCriada);
     }
 
-    //Listar todas corridas
+    //Listar minhas corridas
     @GetMapping
-    public List<CorridaResponseDTO> listar(){
-        return service.listarTodas();
+    public List<CorridaResponseDTO> listarMinhasCorridas(){
+        return service.listarMinhasCorridas();
     }
 
     //Atualizar corrida
@@ -38,7 +39,7 @@ public class CorridaController {
             @PathVariable Long id, 
             @RequestBody CorridaUpdateDTO dto) {
 
-        CorridaResponseDTO corridaAtualizada = service.atualizarCorrida(id, dto);
+        CorridaResponseDTO corridaAtualizada = service.atualizaCorrida(id, dto);
         return ResponseEntity.ok(corridaAtualizada);
     }
 }

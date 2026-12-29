@@ -15,7 +15,7 @@ import com.titanrun.titan_run_api.model.usuario.Usuario;
 @Service
 public class TokenService {
 
-    private String secret = "silviaSaf";
+    private String secret = "titanrunsecretkey";
 
     public String gerarToken(Usuario usuario) {
         try{
